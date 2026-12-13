@@ -1,0 +1,108 @@
+from pathlib import Path
+import sqlite3
+from scraper import scrape_articles
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DATABASE_PATH = BASE_DIR / "astrocaptured.db"
+
+def get_connection():
+    connection = sqlite3.connect(DATABASE_PATH)
+    return connection
+
+def create_table():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS articles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            url TEXT NOT NULL UNIQUE,
+            source TEXT NOT NULL,
+            published_at TEXT,
+            description TEXT,
+            image_url TEXT,
+            image_alt TEXT,
+            summary TEXT,
+            category TEXT
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
+def get_articles():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("SELECT * FROM articles")
+    articles = cursor.fetchall()
+
+    connection.close()
+    return articles
+
+def insert_article(article):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        INSERT OR IGNORE INTO articles (
+            title,
+            url,
+            source,
+            published_at,
+            description,
+            image_url,
+            image_alt
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?)
+    """, (
+        article["title"],
+        article["url"],
+        article["source"],
+        article["published_at"],
+        article["description"],
+        article["image_url"],
+        article["image_alt"]
+    ))
+
+    connection.commit()
+    connection.close()
+
+def save_articles():
+    articles = scrape_articles()
+
+    for article in articles:
+        insert_article(article)
+
+    print(f"Processed {len(articles)} articles.")
+
+def delete_article(url):
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "DELETE FROM articles WHERE url = ?",
+        (url,)
+    )
+
+    connection.commit()
+    connection.close()
+
+# ====================================================
+# Tests
+# ====================================================
+
+# connection = get_connection()
+# print("Database connected!")
+# connection.close()
+
+# if __name__ == "__main__":
+#     create_table()
+#     save_articles()
+
+#     articles = get_articles()
+#     print(f"Articles in database: {len(articles)}")
+
+for article in get_articles():
+    print(article[1])
