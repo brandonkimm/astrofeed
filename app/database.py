@@ -1,6 +1,6 @@
 from pathlib import Path
 import sqlite3
-from scraper import scrape_articles
+from .scraper import scrape_articles
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DATABASE_PATH = BASE_DIR / "astrocaptured.db"
@@ -33,10 +33,15 @@ def create_table():
 
 def get_articles():
     connection = get_connection()
+    connection.row_factory = sqlite3.Row
     cursor = connection.cursor()
 
-    cursor.execute("SELECT * FROM articles")
-    articles = cursor.fetchall()
+    cursor.execute("""
+        SELECT * FROM articles
+        ORDER BY published_at DESC
+    """)
+
+    articles = [dict(row) for row in cursor.fetchall()]
 
     connection.close()
     return articles
@@ -89,6 +94,22 @@ def delete_article(url):
     connection.commit()
     connection.close()
 
+def get_article_by_id(article_id):
+    connection = get_connection()
+    connection.row_factory = sqlite3.Row
+    cursor = connection.cursor()
+
+    cursor.execute(
+        "SELECT * FROM articles WHERE id = ?",
+        (article_id,)
+    )
+
+    row = cursor.fetchone()
+
+    connection.close()
+
+    return dict(row) if row else None
+
 # ====================================================
 # Tests
 # ====================================================
@@ -97,12 +118,9 @@ def delete_article(url):
 # print("Database connected!")
 # connection.close()
 
-# if __name__ == "__main__":
-#     create_table()
-#     save_articles()
+if __name__ == "__main__":
+    create_table()
+    save_articles()
 
-#     articles = get_articles()
-#     print(f"Articles in database: {len(articles)}")
-
-for article in get_articles():
-    print(article[1])
+    articles = get_articles()
+    print(f"Articles in database: {len(articles)}")

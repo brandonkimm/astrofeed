@@ -7,7 +7,25 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <h1>AstroFeed</h1>
+    <h1>AstroCaptured</h1>
     <p>Your lens into the universe.</p>
+
+    <a href="/articles">View all articles</a>
+
+    <h2>Latest Astronomy News</h2>
+
+    {% for article in articles %}
+        <div>
+            <h3>
+                <a href="{{ article.url }}" target="_blank">
+                    {{ article.title }}
+                </a>
+            </h3>
+
+            <p>{{ article.source }}</p>
+            <p>{{ article.published_at }}</p>
+            <p>{{ article.description }}</p>
+        </div>
+    {% endfor %}
 </body>
 </html>

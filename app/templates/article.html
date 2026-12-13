@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ article.title }} | AstroCaptured</title>
+</head>
+<body>
+    <h1>{{ article.title }}</h1>
+
+    <p>{{ article.source }}</p>
+    <p>{{ article.published_at }}</p>
+    <p>{{ article.description }}</p>
+
+    <a href="{{ article.url }}" target="_blank">
+        Read original article
+    </a>
+
+    <p><a href="/articles">Back to all articles</a></p>
+</body>
+</html>
