@@ -1,9 +1,10 @@
 # Python
 __pycache__/
 *.py[cod]
-
-# Virtual environment
 .venv/
 
-# Environment variables and secrets
+# Environment variables
 .env
+
+# Local databases
+*.db
