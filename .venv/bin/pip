@@ -1,4 +1,4 @@
-#!/workspaces/astrofeed/.venv/bin/python3.12
+#!/Users/brandonkim/Desktop/astrofeed/.venv/bin/python3.12
 # -*- coding: utf-8 -*-
 import re
 import sys

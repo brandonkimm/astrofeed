@@ -1,31 +1,81 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AstroCaptured</title>
+    <title>AstroCaptured | Your Lens Into the Universe</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
+
 <body>
-    <h1>AstroCaptured</h1>
-    <p>Your lens into the universe.</p>
+    <header class="site-header">
+        <a href="/" class="logo">AstroCaptured<span>.</span></a>
 
-    <a href="/articles">View all articles</a>
+        <nav class="navigation">
+            <a href="/" class="active">Home</a>
+            <a href="/articles">Explore</a>
+        </nav>
+    </header>
 
-    <h2>Latest Astronomy News</h2>
+    <main>
+        <section class="hero">
+            <p class="eyebrow">YOUR LENS INTO THE UNIVERSE</p>
+            <h1>Explore the universe.<br>Stay curious.</h1>
+            <p class="hero-description">
+                Discover the latest discoveries, missions, and breakthroughs
+                shaping our understanding of the cosmos.
+            </p>
+        </section>
 
-    {% for article in articles %}
-        <div>
-            <h3>
-                <a href="{{ article.url }}" target="_blank">
-                    {{ article.title }}
-                </a>
-            </h3>
+        <section class="latest-section">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">THE LATEST</p>
+                    <h2>Recent discoveries</h2>
+                </div>
 
-            <p>{{ article.source }}</p>
-            <p>{{ article.published_at }}</p>
-            <p>{{ article.description }}</p>
-        </div>
-    {% endfor %}
+                <a href="/articles" class="view-all">View all articles →</a>
+            </div>
+
+            <div class="article-grid">
+                {% for article in articles %}
+                <article class="article-card">
+
+                    {% if article.image_url %}
+                    <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
+                        <img src="{{ article.image_url }}" alt="{{ article.image_alt or article.title }}"
+                            class="article-image" loading="lazy">
+                    </a>
+                    {% endif %}
+
+                    <div class="article-content">
+                        <p class="article-source">{{ article.source }}</p>
+
+                        <h3>
+                            <a href="/articles/{{ article.id }}">
+                                {{ article.title }}
+                            </a>
+                        </h3>
+
+                        <p class="article-date">{{ article.published_at or "Date unavailable" }}</p>
+
+                        <p class="article-description">
+                            {{ article.summary or article.description }}
+                        </p>
+                    </div>
+
+                </article>
+                {% else %}
+                <p>No articles available yet. Check back soon.</p>
+                {% endfor %}
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>AstroCaptured · Your lens into the universe.</p>
+    </footer>
 </body>
+
 </html>
