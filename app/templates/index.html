@@ -1,56 +1,140 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AstroCaptured | Your Lens Into the Universe</title>
+    <meta name="description" content="Astronomy and space news, carefully gathered and explained.">
+    <title>AstroCaptured — The Universe, Reported</title>
+
+    <script>
+        (() => {
+            const savedTheme = localStorage.getItem("theme");
+            const theme = savedTheme === "dark" ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", theme);
+        })();
+    </script>
+
     <link rel="stylesheet" href="/static/style.css">
 </head>
 
 <body>
     <header class="site-header">
-        <a href="/" class="logo">AstroCaptured<span>.</span></a>
+        <div class="header-top">
+            <a href="/" class="logo">AstroCaptured</a>
+            <span class="publication-note">Your lens into the universe.</span>
+            <a href="/articles" class="header-link">All stories <span>↗</span></a>
+        </div>
 
         <nav class="navigation">
-            <a href="/" class="active">Home</a>
-            <a href="/articles">Explore</a>
+            <a href="/" class="active">Latest</a>
+            <a href="/articles">The archive</a>
+            <span class="nav-description">Astronomy · Exploration · Technology</span>
+
+            <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme"
+                aria-pressed="false">
+                Dark mode
+            </button>
         </nav>
     </header>
 
     <main>
-        <section class="hero">
-            <p class="eyebrow">YOUR LENS INTO THE UNIVERSE</p>
-            <h1>Explore the universe.<br>Stay curious.</h1>
-            <p class="hero-description">
-                Discover the latest discoveries, missions, and breakthroughs
-                shaping our understanding of the cosmos.
-            </p>
-        </section>
+        {% if articles %}
 
-        <section class="latest-section">
-            <div class="section-heading">
-                <div>
-                    <p class="eyebrow">THE LATEST</p>
-                    <h2>Recent discoveries</h2>
+        {% set lead = articles[0] %}
+
+        <section class="lead-section">
+            <div class="lead-copy">
+                <p class="section-label">The latest report</p>
+
+                <h1>
+                    <a href="/articles/{{ lead.id }}">
+                        {{ lead.title }}
+                    </a>
+                </h1>
+
+                <p class="lead-description">
+                    {{ lead.summary or lead.description }}
+                </p>
+
+                <div class="story-meta">
+                    <span>{{ lead.source }}</span>
+                    <span class="meta-divider">/</span>
+                    <time>{{ lead.published_at or "Date unavailable" }}</time>
                 </div>
 
-                <a href="/articles" class="view-all">View all articles →</a>
+                <a href="/articles/{{ lead.id }}" class="read-link">
+                    Read the story <span>↗</span>
+                </a>
             </div>
 
-            <div class="article-grid">
-                {% for article in articles %}
-                <article class="article-card">
+            {% if lead.image_url %}
+            <a href="/articles/{{ lead.id }}" class="lead-image-link">
+                <img src="{{ lead.image_url }}" alt="{{ lead.image_alt or lead.title }}" class="lead-image">
+            </a>
+            {% endif %}
+        </section>
 
+        {% if articles|length > 1 %}
+        <section class="in-brief">
+            <div class="section-title">
+                <span class="section-label">Across the universe</span>
+                <span class="section-count">01 — 03</span>
+            </div>
+
+            <div class="brief-grid">
+                {% for article in articles[1:4] %}
+                <article class="brief-story">
                     {% if article.image_url %}
-                    <a href="{{ article.url }}" target="_blank" rel="noopener noreferrer">
+                    <a href="/articles/{{ article.id }}" class="brief-image-link">
                         <img src="{{ article.image_url }}" alt="{{ article.image_alt or article.title }}"
-                            class="article-image" loading="lazy">
+                            class="brief-image" loading="lazy">
                     </a>
                     {% endif %}
 
-                    <div class="article-content">
-                        <p class="article-source">{{ article.source }}</p>
+                    <div class="brief-content">
+                        <p class="story-source">{{ article.source }}</p>
+
+                        <h2>
+                            <a href="/articles/{{ article.id }}">
+                                {{ article.title }}
+                            </a>
+                        </h2>
+
+                        <p class="brief-description">
+                            {{ article.summary or article.description }}
+                        </p>
+
+                        <time>{{ article.published_at or "Date unavailable" }}</time>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}
+
+        {% if articles|length > 4 %}
+        <section class="more-stories">
+            <div class="section-title">
+                <div>
+                    <span class="section-label">More to explore</span>
+                    <h2>Recent reporting</h2>
+                </div>
+                <a href="/articles" class="archive-link">Visit the archive ↗</a>
+            </div>
+
+            <div class="story-list">
+                {% for article in articles[4:] %}
+                <article class="list-story">
+                    {% if article.image_url %}
+                    <a href="/articles/{{ article.id }}" class="list-image-link">
+                        <img src="{{ article.image_url }}" alt="{{ article.image_alt or article.title }}"
+                            class="list-image" loading="lazy">
+                    </a>
+                    {% endif %}
+
+                    <div class="list-story-content">
+                        <p class="story-source">{{ article.source }}</p>
 
                         <h3>
                             <a href="/articles/{{ article.id }}">
@@ -58,24 +142,58 @@
                             </a>
                         </h3>
 
-                        <p class="article-date">{{ article.published_at or "Date unavailable" }}</p>
+                        <p>{{ article.summary or article.description }}</p>
 
-                        <p class="article-description">
-                            {{ article.summary or article.description }}
-                        </p>
+                        <time>{{ article.published_at or "Date unavailable" }}</time>
                     </div>
-
                 </article>
-                {% else %}
-                <p>No articles available yet. Check back soon.</p>
                 {% endfor %}
             </div>
         </section>
+        {% endif %}
+
+        {% else %}
+        <section class="empty-state">
+            <p class="section-label">The newsroom</p>
+            <h1>Nothing to report just yet.</h1>
+            <p>New stories will appear here when the next update arrives.</p>
+        </section>
+        {% endif %}
     </main>
 
     <footer class="site-footer">
-        <p>AstroCaptured · Your lens into the universe.</p>
+        <a href="/" class="footer-logo">AstroCaptured</a>
+        <p>For the curious, and for those who look up.</p>
+        <a href="/articles">Explore the archive ↗</a>
     </footer>
+
+    <script>
+        const themeToggle = document.getElementById("theme-toggle");
+        const root = document.documentElement;
+
+        function updateThemeButton(theme) {
+            const isDark = theme === "dark";
+
+            themeToggle.textContent = isDark ? "Light mode" : "Dark mode";
+            themeToggle.setAttribute(
+                "aria-label",
+                isDark ? "Switch to light theme" : "Switch to dark theme"
+            );
+            themeToggle.setAttribute("aria-pressed", String(isDark));
+        }
+
+        updateThemeButton(root.getAttribute("data-theme"));
+
+        themeToggle.addEventListener("click", () => {
+            const currentTheme = root.getAttribute("data-theme");
+            const newTheme = currentTheme === "dark" ? "light" : "dark";
+
+            root.setAttribute("data-theme", newTheme);
+            localStorage.setItem("theme", newTheme);
+
+            updateThemeButton(newTheme);
+        });
+    </script>
 </body>
 
 </html>
