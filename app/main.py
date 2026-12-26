@@ -2,10 +2,23 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from fastapi import Request
-from app.database import get_articles, get_article_by_id
+from app.database import (
+    create_table,
+    save_articles,
+    get_articles,
+    get_article_by_id
+)
 from fastapi import HTTPException
 
-app = FastAPI()
+from contextlib import asynccontextmanager
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    create_table()
+    save_articles()
+    yield
+
+app = FastAPI(lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
