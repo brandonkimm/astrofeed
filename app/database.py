@@ -71,16 +71,31 @@ def insert_article(article):
         article["image_alt"]
     ))
 
+    # 1 for new article and 0 for existing article (used for debugging)
+    inserted = cursor.rowcount
+
     connection.commit()
     connection.close()
+
+    return inserted
 
 def save_articles():
     articles = scrape_articles()
 
-    for article in articles:
-        insert_article(article)
+    inserted = 0
+    skipped = 0
 
-    print(f"Processed {len(articles)} articles.")
+    for article in articles:
+        result = insert_article(article)
+
+        if result == 1:
+            inserted += 1
+        else:
+            skipped += 1
+
+    print(f"Fetched: {len(articles)}")
+    print(f"Inserted: {inserted}")
+    print(f"Skipped: {skipped}")
 
 def delete_article(url):
     connection = get_connection()
