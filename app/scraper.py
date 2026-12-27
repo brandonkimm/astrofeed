@@ -144,6 +144,9 @@ def remove_duplicates(articles):
 def scrape_articles():
     articles = []
 
+    nasa_feed = fetch_feed("https://www.nasa.gov/feed/")
+    esa_feed = fetch_feed("https://www.esa.int/rss/TopNews.xml")
+
     if nasa_feed is not None:
         for entry in nasa_feed.entries:
             nasa_article = extract_nasa_article(entry)
