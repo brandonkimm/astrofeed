@@ -24,9 +24,33 @@ def create_table():
             image_url TEXT,
             image_alt TEXT,
             summary TEXT,
-            category TEXT
+            category TEXT,
+            is_relevant INTEGER,
+            content_type TEXT,
+            classification_confidence REAL,
+            classification_reason TEXT,
+            classification_status TEXT NOT NULL DEFAULT 'pending'
         )
     """)
+
+    # Migrate existing databases by adding missing columns 
+    existing_columns = {
+        row[1] for row in cursor.execute("PRAGMA table_info(articles)")
+    }
+
+    new_columns = {
+        "is_relevant": "INTEGER",
+        "content_type": "TEXT",
+        "classification_confidence": "REAL",
+        "classification_reason": "TEXT",
+        "classification_status": "TEXT NOT NULL DEFAULT 'pending'"
+    }
+
+    for column, data_type in new_columns.items():
+        if column not in existing_columns:
+            cursor.execute(
+                f"ALTER TABLE articles ADD COLUMN {column} {data_type}"
+            )
 
     connection.commit()
     connection.close()

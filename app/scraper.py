@@ -9,7 +9,14 @@ from datetime import datetime
 #     "published_at": "...",
 #     "description": "...",
 #     "image_url": None,
-#     "image_alt": None
+#     "image_alt": None,
+#     --- for relevance evaluation ---
+#     "is_relevant": Boolean,
+#     "category": "...",
+#     "content_type": "...",
+#     "classification_confidence": "...",
+#     "classification_reason": "...",
+#     "classification_status": "..."
 # }
 
 # =================================================================
