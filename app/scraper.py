@@ -1,6 +1,8 @@
 import feedparser
 from bs4 import BeautifulSoup
 from datetime import datetime
+from email.utils import parsedate_to_datetime
+import requests
 
 # article = {
 #     "title": "...",
@@ -20,6 +22,26 @@ from datetime import datetime
 # }
 
 # =================================================================
+# Source feeds
+# =================================================================
+
+# Nasa feeds
+NASAFEED = {
+    # "NASA Science": "https://science.nasa.gov/feed/",
+    "NASA News": "https://www.nasa.gov/news-release/feed/",
+    "NASA Technology": "https://www.nasa.gov/technology/feed/",
+    "NASA Artemis": "https://www.nasa.gov/missions/artemis/feed/",
+    "NASA Goddard": "https://www.nasa.gov/centers-and-facilities/goddard/feed/",
+    "NASA Space Station": "https://www.nasa.gov/missions/station/feed/",
+}
+
+# Jet Propulsion Lab feeds
+JPLFEED = {
+    # "JPL News": "https://www.jpl.nasa.gov/feeds/news/",
+    "CNEOS News": "https://cneos.jpl.nasa.gov/feed/news.xml",
+}
+
+# =================================================================
 # Feed parsing function
 # =================================================================
 
@@ -37,27 +59,51 @@ def fetch_feed(url):
         return None
 
 # =================================================================
+# Webpage fetching function 
+# =================================================================
+
+def fetch_article_page(url):
+    try:
+        response = requests.get(
+            url,
+            timeout=10,
+            headers={"User-Agent": "AstroCaptured/1.0"}
+        )
+        response.raise_for_status() 
+        return BeautifulSoup(response.text, "html.parser")
+    except requests.RequestException as error:
+        print(f"Failed to fetch article: {url} ({error})")
+        return None
+
+# =================================================================
 # Helper functions to check usability of the retrieved article data
 # =================================================================
 
 def normalize_date(date):
     if not date:
         return None
-    
+
+    # ISO 8601
     try:
-        parsed_date = datetime.strptime(
-            date,
-            "%a, %d %b %Y %H:%M:%S %z"
+        parsed_date = datetime.fromisoformat(
+            date.replace("Z", "+00:00")
         )
         return parsed_date.isoformat()
     except ValueError:
+        pass
+
+    # Fall back to the RSS/RFC 2822 date format
+    try:
+        parsed_date = parsedate_to_datetime(date)
+        return parsed_date.isoformat()
+    except (ValueError, TypeError, OverflowError):
         return None
 
 # =================================================================
 # Data extraction code
 # =================================================================
 
-def extract_nasa_article(entry):
+def extract_nasa_article(entry, source):
     article = {}
 
     content_list = entry.get("content", [])
@@ -71,7 +117,7 @@ def extract_nasa_article(entry):
         "p",
         class_="media-detail-hero__description"
     )
-    description = description_element.get_text(" ", strip=True) if description_element else ""
+    description = description_element.get_text(" ", strip=True) if description_element else entry.get("summary", "")
 
     image = soup.find("img")
     
@@ -84,7 +130,7 @@ def extract_nasa_article(entry):
 
     article["title"] = headline
     article["url"] = entry.get("link", "")
-    article["source"] = "NASA"
+    article["source"] = source
     article["published_at"] = normalize_date(entry.get("published", None))
     article["description"] = description
     article["image_url"] = image_url
@@ -142,24 +188,50 @@ def remove_duplicates(articles):
 
 # =================================================================
 # Articles scraping function
+# All network calls are concentrated here
 # =================================================================
 
 def scrape_articles():
     articles = []
 
-    nasa_feed = fetch_feed("https://www.nasa.gov/feed/")
-    esa_feed = fetch_feed("https://www.esa.int/rss/TopNews.xml")
+    feeds = {**NASAFEED, **JPLFEED}
 
-    if nasa_feed is not None:
-        for entry in nasa_feed.entries:
-            nasa_article = extract_nasa_article(entry)
-            if is_valid_article(nasa_article):
-                articles.append(nasa_article)
+    for source, url in feeds.items():
+        feed = fetch_feed(url)
 
-    if esa_feed is not None:
-        for entry in esa_feed.entries:
-            esa_article = extract_esa_article(entry)
-            if is_valid_article(esa_article):
-                articles.append(esa_article)
+        if feed is None:
+            continue
+
+        for entry in feed.entries:
+            article_url = entry.get("link", "")
+
+            if article_url.endswith(".js"):
+                continue
+
+            article = extract_nasa_article(entry, source)
+
+            if is_valid_article(article):
+                articles.append(article)
 
     return remove_duplicates(articles)
+
+if __name__ == "__main__":
+    articles = scrape_articles()
+
+    print(f"\nTotal unique articles: {len(articles)}")
+
+    sources = {}
+
+    for article in articles:
+        source = article["source"]
+        sources[source] = sources.get(source, 0) + 1
+
+    print("\nArticles per source:")
+
+    for source, count in sources.items():
+        print(f"{source}: {count}")
+
+    print("\nArticle titles:")
+
+    for article in articles:
+        print(f"[{article['source']}] {article['title']}")
