@@ -36,10 +36,6 @@ def fetch_feed(url):
         print(f"Error fetching {url}: {e}")
         return None
 
-
-nasa_feed = fetch_feed("https://www.nasa.gov/feed/")
-esa_feed = fetch_feed("https://www.esa.int/rss/TopNews.xml")
-
 # =================================================================
 # Helper functions to check usability of the retrieved article data
 # =================================================================
@@ -167,10 +163,3 @@ def scrape_articles():
                 articles.append(esa_article)
 
     return remove_duplicates(articles)
-
-articles = scrape_articles()
-
-print(f"Total articles: {len(articles)}")
-
-for article in articles[:5]:
-    print(article)
